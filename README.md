@@ -16,13 +16,26 @@ CCTV 또는 녹화 영상을 분석해 실습실 공용 기자재의 반출 의�
 ## 전체 흐름
 
 ~~~mermaid
-flowchart LR
-    A[CCTV 웹캠 또는 녹화 영상] --> B[OpenCV 전처리·CLAHE]
-    B --> C[YOLO 객체 검출 / 소형 객체 보강]
-    C --> D[사람·물품 추적 및 ROI 판정]
-    D --> E[FSM 상태 전이]
-    E --> F[HUD·사건 보고서 JPG/HTML/JSON]
-    E --> G[FastAPI/WebSocket 연동 실험]
+flowchart TD
+    Input["CCTV 웹캠 또는 녹화 영상"]
+
+    subgraph Pipeline ["로컬 영상 분석"]
+        Vision["OpenCV·CLAHE / YOLO"]
+        Track["사람·물품 추적 및 ROI 판정"]
+        State["FSM · 자산 및 방치 물품 상태"]
+        Vision --> Track --> State
+    end
+
+    subgraph Results ["로컬 분석 결과"]
+        HUD["화면 HUD · 상태·경보"]
+        Report["사건 보고서 · JPG / HTML / JSON"]
+        Log["콘솔 이벤트 로그"]
+    end
+
+    Input --> Vision
+    State --> HUD
+    State --> Report
+    State --> Log
 ~~~
 
 현재 탐지 파이프라인은 로컬 영상 처리 중심입니다. API 서버는 별도 연동을 위한 기본 구현이며, 실제 현장 CCTV 서비스나 상용 경보 시스템이 배포된 상태를 뜻하지 않습니다.
